@@ -1,0 +1,113 @@
+/*DATA TAKEN FROM IMDB AT 20-09-2025*/
+
+/*Number of movies per year*/
+-- CREATE INDEX YEAR_INDEX ON title(startYear);
+-- SELECT startYear AS YEAR, titleType, COUNT(tconst) AS 'total_amount_of_movies', AVG(runtimeMinutes) AS AVERAGE_RUN_TIME
+-- FROM title
+-- WHERE titleType IN ("movie", "short")
+-- GROUP BY startYear, titleType
+-- ORDER BY startYear DESC;
+
+/*GENRES*/
+-- SELECT DISTINCT genres
+-- FROM title;
+
+/*top 3 movies by year*/
+-- WITH top_3_movies_by_year AS (
+-- 	SELECT
+-- 		t.startYear as movie_year,
+-- 		t.titleType as movie_type,
+-- 		t.originalTitle as move_title,
+-- 		r.averageRating as rating,
+-- 		r.numVotes AS num_of_votes,
+-- 		dense_rank() over (partition by t.startYear order by r.averageRating DESC, r.numVotes DESC) AS movie_rank
+-- 	FROM title as t
+-- 	inner join ratings as r
+-- 	ON t.tconst = r.tconst
+-- 	WHERE t.titleType = "movie" AND num_of_votes >= 200
+-- )
+-- SELECT *
+-- FROM top_3_movies_by_year
+-- WHERE movie_rank in (1,2,3)
+
+/*top 3 movies by genre*/
+-- WITH top_3_movies_by_genre AS (
+-- 	SELECT
+-- 		t.startYear as movie_year,
+-- 		t.originalTitle as movie_title,
+-- 		r.averageRating as rating,
+-- 		r.numVotes AS num_of_votes,
+-- 		t.genres AS genre,
+-- 		dense_rank() over (partition by t.startYear order by r.averageRating DESC, r.numVotes DESC) AS movie_rank
+-- 	FROM title as t
+-- 	inner join ratings as r
+-- 	ON t.tconst = r.tconst
+-- 	WHERE t.titleType = "movie" AND r.numVotes >= 400 AND t.genres LIKE '%Comedy%' AND r.averageRating >= 8 AND t.startYear < 2025
+-- 	)
+-- 	SELECT tr.movie_year,
+-- 		tr.movie_title,
+-- 		tr.rating,
+-- 		tr.num_of_votes,
+-- 		tr.movie_rank
+-- 	FROM top_3_movies_by_genre AS tr
+-- 	WHERE tr.movie_rank in (1,2,3)
+
+/*Number of movie short per genre*/
+-- CREATE INDEX GENRE_INDEX ON title(genres);
+-- WITH Adventure_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Adventure' AS Genre FROM title WHERE genres LIKE '%Adventure%' AND titleType IN ('movie', 'short')),
+-- Animation_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Animation' AS Genre FROM title WHERE genres LIKE '%Animation%' AND titleType IN ('movie', 'short')),
+-- Biography_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Biography' AS Genre FROM title WHERE genres LIKE '%Biography%' AND titleType IN ('movie', 'short')),
+-- Comedy_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Comedy' AS Genre FROM title WHERE genres LIKE '%Comedy%' AND titleType IN ('movie', 'short')),
+-- Crime_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Crime' AS Genre FROM title WHERE genres LIKE '%Crime%' AND titleType IN ('movie', 'short')),
+-- Documentary_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Documentary' AS Genre FROM title WHERE genres LIKE '%Documentary%' AND titleType IN ('movie', 'short')),
+-- Drama_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Drama' AS Genre FROM title WHERE genres LIKE '%Drama%' AND titleType IN ('movie', 'short')),
+-- Family_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Family' AS Genre FROM title WHERE genres LIKE '%Family%' AND titleType IN ('movie', 'short')),
+-- Fantasy_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Fantasy' AS Genre FROM title WHERE genres LIKE '%Fantasy%' AND titleType IN ('movie', 'short')),
+-- Game_Show_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Game-Show' AS Genre FROM title WHERE genres LIKE '%Game-Show%' AND titleType IN ('movie', 'short')),
+-- History_genre AS (SELECT COUNT(tconst) AS Total_movies, 'History' AS Genre FROM title WHERE genres LIKE '%History%' AND titleType IN ('movie', 'short')),
+-- Horror_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Horror' AS Genre FROM title WHERE genres LIKE '%Horror%' AND titleType IN ('movie', 'short')),
+-- Music_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Music' AS Genre FROM title WHERE genres LIKE '%Music%' AND titleType IN ('movie', 'short')),
+-- Musical_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Musical' AS Genre FROM title WHERE genres LIKE '%Musical%' AND titleType IN ('movie', 'short')),
+-- Mystery_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Mystery' AS Genre FROM title WHERE genres LIKE '%Mystery%' AND titleType IN ('movie', 'short')),
+-- News_genre AS (SELECT COUNT(tconst) AS Total_movies, 'News' AS Genre FROM title WHERE genres LIKE '%News%' AND titleType IN ('movie', 'short')),
+-- Reality_TV_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Reality-TV' AS Genre FROM title WHERE genres LIKE '%Reality-TV%' AND titleType IN ('movie', 'short')),
+-- Romance_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Romance' AS Genre FROM title WHERE genres LIKE '%Romance%' AND titleType IN ('movie', 'short')),
+-- Sci_Fi_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Sci-Fi' AS Genre FROM title WHERE genres LIKE '%Sci-Fi%' AND titleType IN ('movie', 'short')),
+-- Short_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Short' AS Genre FROM title WHERE genres LIKE '%Short%' AND titleType IN ('movie', 'short')),
+-- Sport_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Sport' AS Genre FROM title WHERE genres LIKE '%Sport%' AND titleType IN ('movie', 'short')),
+-- Talk_Show_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Talk-Show' AS Genre FROM title WHERE genres LIKE '%Talk-Show%' AND titleType IN ('movie', 'short')),
+-- Thriller_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Thriller' AS Genre FROM title WHERE genres LIKE '%Thriller%' AND titleType IN ('movie', 'short')),
+-- War_genre AS (SELECT COUNT(tconst) AS Total_movies, 'War' AS Genre FROM title WHERE genres LIKE '%War%' AND titleType IN ('movie', 'short')),
+-- Western_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Western' AS Genre FROM title WHERE genres LIKE '%Western%' AND titleType IN ('movie', 'short')),
+-- Film_Noir_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Film-Noir' AS Genre FROM title WHERE genres LIKE '%Film-Noir%' AND titleType IN ('movie', 'short')),
+-- Action_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Action' AS Genre FROM title WHERE genres LIKE '%Action%' AND titleType IN ('movie', 'short')),
+-- Adult_genre AS (SELECT COUNT(tconst) AS Total_movies, 'Adult' AS Genre FROM title WHERE genres LIKE '%Adult%' AND titleType IN ('movie', 'short'))
+-- SELECT * FROM Adventure_genre UNION
+-- SELECT * FROM Animation_genre UNION
+-- SELECT * FROM Biography_genre UNION
+-- SELECT * FROM Comedy_genre UNION
+-- SELECT * FROM Crime_genre UNION
+-- SELECT * FROM Documentary_genre UNION
+-- SELECT * FROM Drama_genre UNION
+-- SELECT * FROM Family_genre UNION
+-- SELECT * FROM Fantasy_genre UNION
+-- SELECT * FROM Game_Show_genre UNION
+-- SELECT * FROM History_genre UNION
+-- SELECT * FROM Horror_genre UNION
+-- SELECT * FROM Music_genre UNION
+-- SELECT * FROM Musical_genre UNION
+-- SELECT * FROM Mystery_genre UNION
+-- SELECT * FROM News_genre UNION
+-- SELECT * FROM Reality_TV_genre UNION
+-- SELECT * FROM Romance_genre UNION
+-- SELECT * FROM Sci_Fi_genre UNION
+-- SELECT * FROM Short_genre UNION
+-- SELECT * FROM Sport_genre UNION
+-- SELECT * FROM Talk_Show_genre UNION
+-- SELECT * FROM Thriller_genre UNION
+-- SELECT * FROM War_genre UNION
+-- SELECT * FROM Western_genre UNION
+-- SELECT * FROM Film_Noir_genre UNION
+-- SELECT * FROM Action_genre UNION
+-- SELECT * FROM Adult_genre
+-- Order by Total_movies;
